@@ -1,0 +1,26 @@
+{
+  "name": "dsh-reasoning-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "跨通道的「思考死循环」止损：挂在 llm/stream 瀑布上，任何 provider（qoder / deepseek-account / codearts / workbuddy …）想事情陷进原样复读、长时间不吐字、或思考量失控时，掐断这一次请求并给出可读的原因，不再让界面一直转圈。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dsh": {
+    "runtime": "host",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/guard.test.mjs test/corpus.test.mjs test/garbage.test.mjs test/garbage-stream.test.mjs"
+  },
+  "license": "MIT"
+}

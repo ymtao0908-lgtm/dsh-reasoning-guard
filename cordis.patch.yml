@@ -1,0 +1,8 @@
+# dsh-reasoning-guard bundle patch
+#
+# dsh.bundle.patch 层：插件被装进 profile 时，CLI 读这个文件把下面的
+# install 行追加到 profile 的 bundle 栈。手工往 profile package.json 的
+# dependencies + dsh.profile.bundles 里各加一行，效果一样。
+- insert:
+    - id: dsh-reasoning-guard
+      name: 'dsh-reasoning-guard'
