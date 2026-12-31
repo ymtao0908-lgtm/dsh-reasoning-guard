@@ -1,0 +1,28 @@
+docs+fixtures: 去掉本机路径与端口，安装改成 dsh plugin add，补英文段
+
+仓库已公开（12-29 转公开），但文档与注释里还留着一台具体机器的痕迹：
+装法写的是「把目录放进 D:\dsh\plugins\」、标定脚本与语料写的是
+D:\dsh-workspace\... 与 D:\dsh-home\sessions\、副本关系一节写的是
+本机哪个目录是主副本哪个是镜像。别人 clone 下来这些既没用也暴露
+本机目录结构，所以一并清掉。
+
+- README：`## 副本关系` 整节删掉（那是我这台机器的同步约定，不是插件知识），
+  换成两行「## 开发说明」；安装改 `dsh plugin add github:ymtao0908-lgtm/dsh-reasoning-guard`
+  （跟 release tag，不随 main 漂），手工方式文字化，不再出现盘符。
+- README 新增 `## English` 段：五道闸各挡什么、按闸门是「只静音思考」还是
+  「中止请求」、保守模式只静音并写审计行、阈值全在 config、MIT、零运行时依赖。
+- 怎么用.md：5 处绝对路径泛化（codearts 的 adapter 改成包名+文件名，
+  审计日志改成「路径由 profile 的 config.auditLog 指定」，profile 的
+  cordis.patch.yml、标定脚本同样处理）。
+- lib/garbage.js / lib/index.js：标定语料与同源实现的注释同样去掉盘符。
+  保留实测数字本身（170 段正常正文零误报、真乱码最早第 200/250 字命中、
+  流式第 196 字静音）—— 数字是结论，路径不是。
+- test/fixtures/real-thinking.json：这是 2026-10 真实会话的 reasoning-delta
+  原文，里面夹着当时那台机器的 GUI 端口、桌面文件名、以及**凭据文件的位置**
+  （不是凭据本体）。把这些标识符换成 `<local-path>` / `<local-doc>` / `57000`，
+  其余逐字不动；段数仍 6、总字符 62784 → 61893。
+  corpus.test.mjs 判的是「正常思考按 3/17/61 字增量喂进去会不会被误杀」，
+  替换标识符既不制造重复也不掩盖重复，测试口径不受影响（已在文件头注明）。
+
+验证：node --check lib/*.js 通过；npm test 47/47 通过；
+全仓（排除 .git）再扫 D:\ 与 C:\Users 命中 0。

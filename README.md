@@ -17,19 +17,24 @@ DSH 插件。挂在 `llm/stream` 瀑布上，模型「思考陷进死循环 / �
 - `abort: false` = 保守模式：只静音 + 记审计日志，绝不断流。
 - 只看 `reasoning-delta` 的一道闸是复读/思考量；退化闸另看 `text-delta`（正文）。前四道闸把思考静音之后，正文退化闸**仍然生效**。
 
-## 副本关系
+## 开发说明
 
-- **本目录（`D:\dsh\plugins\dsh-reasoning-guard`）是唯一主副本**：DSH profile 的 `node_modules/dsh-reasoning-guard` 直接链接到这里，改这里即生效。
-- 独立仓 [ymtao0908-lgtm/dsh-reasoning-guard](https://github.com/ymtao0908-lgtm/dsh-reasoning-guard)（本机检出 `D:\dsh\dsh-reasoning-guard`）是**发布镜像**：改完主副本后同步过去、提交并推送。
+改源码后 `npm test` 跑一遍再提；本仓就是主副本，不再往别处同步。
 
 ## 安装 / 配置 / 测试
 
-- 安装：把本目录放进 `D:\dsh\plugins\`，在 profile 里启用（`cordis.patch.yml` 自带 bundle 补丁）。
+- 安装（推荐，跟着 release tag 走，不会随 main 漂）：
+
+```
+dsh plugin add github:ymtao0908-lgtm/dsh-reasoning-guard
+```
+
+  手工方式：把本目录放进 DSH 的插件目录（profile 的 `node_modules/dsh-reasoning-guard` 链到它），在 profile 里启用（`cordis.patch.yml` 自带 bundle 补丁）。
 - 阈值改在 profile 的 `cordis.patch.yml` 里给 `dsh-reasoning-guard` 加 `config`，键名见 `lib/index.js` 的 `DEFAULT_CONFIG`。
 - 测试：
 
 ```
-cd D:\dsh\plugins\dsh-reasoning-guard
+cd dsh-reasoning-guard
 npm test
 ```
 
@@ -39,6 +44,10 @@ npm test
 
 - [怎么用.md](./怎么用.md) —— 阈值标定过程、两起生产事故（饥饿闸、乱码墙）、审计行格式、回滚方法、已知边界。
 - 上游乱码问题：[zai-org/feedback#1637](https://github.com/zai-org/feedback/issues/1637)
+
+## English
+
+A DSH plugin that hangs on the `llm/stream` waterfall and kills **the stuck request** instead of letting the UI spin forever while tokens burn. Five gates: verbatim reasoning replay (the model repeats its own chain of thought), reasoning volume without output, first chunk never arriving, mid-stream silence, content starvation, plus a degenerate-output gate on the answer body for mojibake walls and leaked thinking-close tags. Depending on the gate it either mutes reasoning deltas only or aborts the request with a readable message; a conservative mode never aborts, it only mutes and writes an audit line. All thresholds live in `config` and the degenerate-output gate was calibrated to zero false positives across 170 normal answer bodies (including ones legitimately containing U+FFFD) — see `怎么用.md` for the process, two production incidents, and how to roll back. MIT, zero runtime dependencies.
 
 ## 许可
 
