@@ -49,6 +49,12 @@ npm test
 
 A DSH plugin that hangs on the `llm/stream` waterfall and kills **the stuck request** instead of letting the UI spin forever while tokens burn. Five gates: verbatim reasoning replay (the model repeats its own chain of thought), reasoning volume without output, first chunk never arriving, mid-stream silence, content starvation, plus a degenerate-output gate on the answer body for mojibake walls and leaked thinking-close tags. Depending on the gate it either mutes reasoning deltas only or aborts the request with a readable message; a conservative mode never aborts, it only mutes and writes an audit line. All thresholds live in `config` and the degenerate-output gate was calibrated to zero false positives across 170 normal answer bodies (including ones legitimately containing U+FFFD) — see `怎么用.md` for the process, two production incidents, and how to roll back. MIT, zero runtime dependencies.
 
+## 我还在维护的其它东西
+
+- [dsnovel](https://github.com/ymtao0908-lgtm/dsnovel) —— 中文小说「去 AI 味」打分与定向改写，带在线试用页
+- [dsh-net-boost](https://github.com/ymtao0908-lgtm/dsh-net-boost) —— GitHub 镜像测速与自动切换，修的是「`github:` 插件装不上」
+- [dsh-codearts-board](https://github.com/ymtao0908-lgtm/dsh-codearts-board) —— 华为云 CodeArts 积分看板 + 多账号选号 + 用量账本
+
 ## 许可
 
 MIT（见 [LICENSE](./LICENSE)）。
